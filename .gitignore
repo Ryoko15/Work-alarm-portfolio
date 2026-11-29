@@ -1,0 +1,29 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+.DS_Store
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.keystore
+!debug.keystore
+
+# AI自己改善システム
+
+# セッション状態。共有する意味がない
+.claude/state/
+
+# インストーラが作る settings.json の控え
+.claude/settings.json.bak
+
+# マシン固有の設定。絶対パスを書く場所
+.claude/settings.local.json
+
+# Python のキャッシュ
+.venv/
+__pycache__/
+*.pyc

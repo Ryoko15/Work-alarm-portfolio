@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The full widget: every control on the app's home screen, in the same order,
+     except the clock-in time picker - the home screen keeps its preset-time
+     chip row, but the widget is tight enough on height that the row was
+     costing an armed alarm off the bottom, so here it is one tappable value
+     instead (see widget_shift_time below).
+     Laid out for a 4x6 Pixel widget (about 370x630dp), filling it top to bottom.
+     Between sections sit weighted spacers that share whatever height is left,
+     so nothing pools at the bottom. On a day with extra rows - weather
+     warnings, the volume warning, a second line of self-test findings - the
+     spacers give that height back and shrink toward their small fixed margins.
+     The chip containers hold placeholder children so the widget picker's
+     preview has something to show; every render clears and refills them. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:orientation="vertical"
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="12dp">
+
+    <!-- Where the forecast is for, and the two buttons. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/widget_weather_meta"
+            style="@style/ShukkinWidget.Label"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="サンプル市 · 17:40取得" />
+
+        <TextView
+            android:id="@+id/widget_weather_refresh"
+            style="@style/ShukkinWidget.SmallButton"
+            android:text="↻ 天気" />
+
+        <TextView
+            android:id="@+id/widget_settings"
+            style="@style/ShukkinWidget.SmallButton"
+            android:text="⚙ 設定" />
+    </LinearLayout>
+
+    <!-- Weather for the day the wake alarm rings. Tapping refreshes it. -->
+    <LinearLayout
+        android:id="@+id/widget_weather"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:orientation="vertical">
+
+        <!-- Just the date: an icon and a description used to sit here too, but
+             they only repeated what the hourly slots below already show. -->
+        <TextView
+            android:id="@+id/widget_weather_main"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="明日 9/11(木)"
+            android:textColor="@color/widget_text_primary"
+            android:textSize="21sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_weather_detail"
+            style="@style/ShukkinWidget.Body"
+            android:layout_marginTop="2dp"
+            android:maxLines="1"
+            android:textSize="15sp"
+            android:text="最高 30℃ / 最低 22℃" />
+
+        <!-- 7時・12時・17時の予報を横に3つ、それぞれ枠に入れる。上の段が時刻、下の段が
+             天気・気温・降水確率。古いキャッシュで時刻別が無いときは隠す。 -->
+        <LinearLayout
+            android:id="@+id/widget_weather_slots"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/widget_weather_slot1"
+                style="@style/ShukkinWidget.WeatherSlot"
+                android:text="7時&#10;☀ 18℃  10%" />
+
+            <TextView
+                android:id="@+id/widget_weather_slot2"
+                style="@style/ShukkinWidget.WeatherSlot"
+                android:text="12時&#10;🌤 24℃  20%" />
+
+            <TextView
+                android:id="@+id/widget_weather_slot3"
+                style="@style/ShukkinWidget.WeatherSlot"
+                android:text="17時&#10;☁ 21℃  30%" />
+        </LinearLayout>
+
+        <!-- Every warning in one box: a box per warning cost a row each. -->
+        <TextView
+            android:id="@+id/widget_warnings"
+            style="@style/ShukkinWidget.Warning"
+            android:maxLines="2"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Tomorrow's roster: ↻ 配車 fetches it and arms
+         from it. The time, then the vehicle and shipper, then when it was
+         checked plus what auto-arm did. Tapping the text
+         opens the app. -->
+    <LinearLayout
+        android:id="@+id/widget_duty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/widget_duty_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widget_duty_main"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="配車 10月22日 07:30"
+                android:textColor="@color/widget_text_primary"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <!-- Vehicle number's last 4 digits and the shipper; gone on a day
+                 without a driving assignment.
+                 車番と荷主の間で改行して2行にする（荷主名が「（株）」の途中で
+                 折り返されないように）。荷主名が長くて入りきらない分は末尾を「…」にする。 -->
+            <TextView
+                android:id="@+id/widget_duty_detail"
+                style="@style/ShukkinWidget.Body"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:text="1234→5678&#10;サンプル石油 第1支店"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/widget_duty_note"
+                style="@style/ShukkinWidget.Label"
+                android:layout_width="match_parent"
+                android:ellipsize="end"
+                android:layout_marginTop="2dp"
+                android:maxLines="3"
+                android:text="たった今確認&#10;高圧ガスでセット"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Bigger than the other small buttons, and filled in the same accent
+             as the other primary actions (アラームを5本セット, the shift-time
+             value) rather than just outlined like ↻ 天気 / ⚙ 設定: it is the
+             one pressed every evening, often with a thumb from the edge of
+             the screen. -->
+        <TextView
+            android:id="@+id/widget_duty_fetch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/widget_chip_selected_bg"
+            android:gravity="center"
+            android:minHeight="44dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="8dp"
+            android:text="↻ 配車"
+            android:textColor="@color/widget_on_accent"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <FrameLayout style="@style/ShukkinWidget.Spacer" />
+
+    <!-- Clock-in time. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/ShukkinWidget.Label"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="出勤時刻" />
+
+        <TextView
+            android:id="@+id/widget_day_prev"
+            style="@style/ShukkinWidget.SmallButton"
+            android:text="◀ 前日" />
+
+        <TextView
+            android:id="@+id/widget_day_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="6dp"
+            android:text="明日 9/11(木)"
+            android:textColor="@color/widget_text_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_day_next"
+            style="@style/ShukkinWidget.SmallButton"
+            android:layout_marginStart="0dp"
+            android:text="翌日 ▶" />
+    </LinearLayout>
+
+    <!-- The only way to change the clock-in time here: tap it to open the
+         full picker. This used to be a preset-time chip grid (id
+         widget_shift_chips), which cost a whole extra row and pushed the
+         armed list off the bottom on a shorter placement - one tappable
+         value is enough, and it is what "その他" already opened. -->
+    <TextView
+        android:id="@+id/widget_shift_time"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/widget_chip_selected_bg"
+        android:gravity="center"
+        android:minHeight="@dimen/widget_main_button_height"
+        android:paddingHorizontal="4dp"
+        android:paddingVertical="2dp"
+        android:text="07:00"
+        android:textColor="@color/widget_on_accent"
+        android:textSize="@dimen/widget_main_button_text"
+        android:textStyle="bold" />
+
+    <!-- Half a share: cargo still belongs with the clock-in time above it. -->
+    <FrameLayout style="@style/ShukkinWidget.Spacer.Half" />
+
+    <!-- Cargo. No heading: the names on the chips say what they are, and the
+         gap above keeps them from reading as more clock-in times. -->
+    <LinearLayout
+        android:id="@+id/widget_cargo_chips"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView style="@style/ShukkinWidget.Chip.Selected" android:text="白油" />
+            <TextView style="@style/ShukkinWidget.Chip" android:text="高圧ガス" />
+            <TextView style="@style/ShukkinWidget.Chip" android:text="化学品・食品ほか" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <FrameLayout style="@style/ShukkinWidget.Spacer" />
+
+    <!-- Wake / depart / clock in, each label beside its time on one line. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <LinearLayout style="@style/ShukkinWidget.TimeColumn">
+            <TextView style="@style/ShukkinWidget.TimeLabel" android:text="起床" />
+            <TextView
+                android:id="@+id/widget_wake"
+                style="@style/ShukkinWidget.TimeValue"
+                android:text="05:30" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/ShukkinWidget.TimeColumn">
+            <TextView style="@style/ShukkinWidget.TimeLabel" android:text="出発" />
+            <TextView
+                android:id="@+id/widget_depart"
+                style="@style/ShukkinWidget.TimeValue"
+                android:text="06:10" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/ShukkinWidget.TimeColumn">
+            <TextView style="@style/ShukkinWidget.TimeLabel" android:text="出勤" />
+            <TextView
+                android:id="@+id/widget_shift"
+                style="@style/ShukkinWidget.TimeValue"
+                android:text="07:00" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/widget_schedule_note"
+        style="@style/ShukkinWidget.Label"
+        android:layout_width="match_parent"
+        android:layout_marginTop="2dp"
+        android:gravity="center_horizontal"
+        android:maxLines="2"
+        android:text="就寝目安 22:30（睡眠 7時間0分）" />
+
+    <TextView
+        android:id="@+id/widget_volume_warning"
+        style="@style/ShukkinWidget.Warning"
+        android:maxLines="2"
+        android:visibility="gone" />
+
+    <FrameLayout style="@style/ShukkinWidget.Spacer" />
+
+    <TextView
+        android:id="@+id/widget_arm"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/widget_button_bg"
+        android:gravity="center"
+        android:minHeight="@dimen/widget_main_button_height"
+        android:text="アラームを5本セット"
+        android:textColor="@color/widget_on_accent"
+        android:textSize="@dimen/widget_main_button_text"
+        android:textStyle="bold" />
+
+    <FrameLayout style="@style/ShukkinWidget.Spacer" />
+
+    <!-- What is armed, as one line: how many and the next one. Tapping it
+         opens ArmedAlarmsActivity - a dialog over the home screen listing
+         every armed alarm, scrollable, each with its own ✕. The rows used to
+         be drawn here, but they took the height the weather and the roster
+         need, and only as many as fitted could show anyway.
+         (It was once a RemoteViewsService-backed ListView; reverted after it
+         froze the whole widget - see AlarmWidgetProvider.) -->
+    <LinearLayout
+        android:id="@+id/widget_armed"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/widget_outline_bg"
+        android:gravity="center_vertical"
+        android:minHeight="36dp"
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="4dp">
+
+        <TextView
+            android:id="@+id/widget_armed_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="セット中 5本 · 次 22:20 就寝（本日）"
+            android:textColor="@color/widget_text_primary"
+            android:textSize="13sp" />
+
+        <TextView
+            style="@style/ShukkinWidget.Label"
+            android:layout_marginStart="6dp"
+            android:text="一覧 ▶" />
+    </LinearLayout>
+
+    <FrameLayout style="@style/ShukkinWidget.Spacer" />
+
+    <!-- The last daily self-test. Tapping opens its details in settings. -->
+    <LinearLayout
+        android:id="@+id/widget_health_box"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/ShukkinWidget.Label"
+            android:layout_marginEnd="6dp"
+            android:text="動作確認" />
+
+        <TextView
+            android:id="@+id/widget_health"
+            style="@style/ShukkinWidget.Body"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:maxLines="2"
+            android:text="✅ アラームは正常に鳴らせます" />
+    </LinearLayout>
+</LinearLayout>

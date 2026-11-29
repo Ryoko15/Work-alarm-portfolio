@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same exclusions as backup_rules.xml; see the reason there. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="shukkin_result_cache.xml" />
+        <exclude domain="file" path="fetch_state.json" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="shukkin_result_cache.xml" />
+        <exclude domain="file" path="fetch_state.json" />
+    </device-transfer>
+</data-extraction-rules>

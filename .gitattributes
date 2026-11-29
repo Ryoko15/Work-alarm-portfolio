@@ -1,0 +1,12 @@
+* text=auto
+
+# gradlew is run by Git Bash here and by Linux on CI; CRLF breaks both.
+gradlew text eol=lf
+*.bat text eol=crlf
+gradle/wrapper/gradle-wrapper.jar binary
+
+# フックの .sh は必ず LF で取り出す。
+# Git for Windows は既定が core.autocrlf=true で、放っておくと CRLF になる。
+# Git Bash の bash は行末の CR を許容するため動いてしまうが、
+# CR を許容しない bash を使った瞬間に「エラーも出ずに何も起きない」側で壊れる。
+*.sh text eol=lf

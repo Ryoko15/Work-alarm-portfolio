@@ -1,0 +1,49 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    # アプリに関係しない変更（文書だけの修正など）ではビルドしない。
+    # ビルドのたびに約20MBの APK が保存され、Actions の無料の保存容量（0.5GB）があふれたため
+    paths-ignore:
+      - '**.md'
+      - '.gitignore'
+      - '.gitattributes'
+      - '.github/dependabot.yml'
+      - '.github/workflows/gitleaks.yml'
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # packages defaults to "tools platform-tools", and Google has dropped
+      # the legacy "tools" package from the SDK repository - sdkmanager then
+      # exits 1 trying to find it, failing this step before Gradle ever runs.
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Test
+        run: ./gradlew test --console=plain
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --console=plain
+
+      # Downloadable from the run page, so the phone can be re-flashed without a PC.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: shukkin-alarm-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          # 古い APK で Actions の保存容量があふれないよう、3日で自動削除する
+          # （7日では、その間にたまる量だけで無料の 0.5GB を超えた）
+          retention-days: 3

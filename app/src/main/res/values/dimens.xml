@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The widget's clock-in time button and its arm button share one size,
+         so the two big amber bars read as a pair. -->
+    <dimen name="widget_main_button_height">48dp</dimen>
+    <dimen name="widget_main_button_text">18sp</dimen>
+</resources>

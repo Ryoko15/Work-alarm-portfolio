@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The fetch results are about a single day and are not worth restoring
+     from a backup. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="shukkin_result_cache.xml" />
+    <exclude domain="file" path="fetch_state.json" />
+</full-backup-content>

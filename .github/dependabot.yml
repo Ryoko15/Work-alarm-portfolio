@@ -1,0 +1,34 @@
+# Dependabot（使っている部品の脆弱性を GitHub が見張る仕組み）の設定
+# 点検は毎週土曜の朝7時（日本時間）。
+# 脆弱性が見つかると GitHub からメールが届き、直った版があれば入れ替え案（プルリクエスト）が作られる。
+# 入れ替え案は自動では合流させない。動作を確かめてから main に合流させること。
+version: 2
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "saturday"
+      time: "07:00"
+      timezone: "Asia/Tokyo"
+    open-pull-requests-limit: 1
+    groups:
+      android-dependencies:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # core-ktx 1.19 以降は AGP 9.1 以上と compileSdk 37 が要り、今のままではビルドが通らない。
+      # まとめた入れ替え案に毎回これが混ざって全体が通らなくなるので、それまで提案させない。
+      # AGP 9 と compileSdk 37 に上げたら、このコメントと下の2行を消すこと（消し忘れると core-ktx が古いまま止まる）。
+      - dependency-name: "androidx.core:core-ktx"
+        versions: [">= 1.19.0"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "saturday"
+      time: "07:00"
+      timezone: "Asia/Tokyo"
+    open-pull-requests-limit: 0

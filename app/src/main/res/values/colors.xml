@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#1B1B1B</color>
+
+    <!-- Widget. Matches the app's dark scheme (Theme.kt). -->
+    <color name="widget_text_primary">#FFFFFFFF</color>
+    <color name="widget_text_secondary">#B0FFFFFF</color>
+    <color name="widget_text_disabled">#4DFFFFFF</color>
+    <color name="widget_accent">#FFFFB300</color>
+    <color name="widget_on_accent">#FF231A00</color>
+    <color name="widget_warning">#FFFF8A65</color>
+</resources>

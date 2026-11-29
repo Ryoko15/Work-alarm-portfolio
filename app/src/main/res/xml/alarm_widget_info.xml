@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placed at 4x6 by default, the size the full layout is tuned to fit on a
+     Pixel 8a. It still resizes down to a single row, where the renderer
+     switches to the compact layout. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp"
+    android:minHeight="400dp"
+    android:minResizeWidth="180dp"
+    android:minResizeHeight="70dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="6"
+    android:description="@string/widget_description"
+    android:initialLayout="@layout/widget_alarm"
+    android:previewLayout="@layout/widget_home"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen"
+    android:updatePeriodMillis="1800000" />

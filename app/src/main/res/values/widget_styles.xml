@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The widget paints its own dark card whatever the system theme, so these
+         use fixed colors rather than theme attributes. -->
+    <style name="ShukkinWidget" />
+
+    <style name="ShukkinWidget.Label">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/widget_text_secondary</item>
+    </style>
+
+    <style name="ShukkinWidget.Body">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/widget_text_primary</item>
+    </style>
+
+    <style name="ShukkinWidget.SmallButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">6dp</item>
+        <item name="android:background">@drawable/widget_outline_bg</item>
+        <item name="android:paddingHorizontal">10dp</item>
+        <item name="android:paddingVertical">3dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/widget_text_primary</item>
+    </style>
+
+    <!-- match_parent height inside a wrap_content row makes LinearLayout give
+         every chip in the row the height of the tallest, so a two-line name
+         does not leave its neighbours looking shorter. -->
+    <style name="ShukkinWidget.Chip">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_margin">3dp</item>
+        <item name="android:minHeight">34dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingHorizontal">4dp</item>
+        <item name="android:paddingVertical">2dp</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/widget_text_primary</item>
+        <item name="android:background">@drawable/widget_chip_bg</item>
+    </style>
+
+    <style name="ShukkinWidget.Chip.Selected">
+        <item name="android:textColor">@color/widget_on_accent</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:background">@drawable/widget_chip_selected_bg</item>
+    </style>
+
+    <style name="ShukkinWidget.TimeColumn">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <style name="ShukkinWidget.TimeLabel" parent="ShukkinWidget.Label">
+        <item name="android:layout_marginEnd">4dp</item>
+    </style>
+
+    <style name="ShukkinWidget.TimeValue">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/widget_text_primary</item>
+    </style>
+
+    <!-- 天気の時刻別（7時・12時・17時）。3つで横幅を等分し、1つずつ枠で囲む。 -->
+    <style name="ShukkinWidget.WeatherSlot">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginHorizontal">3dp</item>
+        <item name="android:background">@drawable/widget_outline_bg</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingHorizontal">4dp</item>
+        <item name="android:paddingVertical">4dp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:textSize">14sp</item>
+        <!-- 幅が足りない機種では 10sp まで自動で小さくする -->
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">10sp</item>
+        <item name="android:autoSizeMaxTextSize">14sp</item>
+        <item name="android:textColor">@color/widget_text_primary</item>
+    </style>
+
+    <!-- Takes a share of the widget's leftover height. FrameLayout because a
+         bare View is not allowed in RemoteViews. The small fixed height is the
+         gap that remains when extra rows have used the leftover up. -->
+    <style name="ShukkinWidget.Spacer">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">6dp</item>
+    </style>
+
+    <style name="ShukkinWidget.Spacer.Half">
+        <item name="android:layout_weight">0.5</item>
+        <item name="android:minHeight">3dp</item>
+    </style>
+
+    <style name="ShukkinWidget.Warning">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">3dp</item>
+        <item name="android:background">@drawable/widget_warning_bg</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:paddingHorizontal">8dp</item>
+        <item name="android:paddingVertical">2dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/widget_text_primary</item>
+    </style>
+</resources>

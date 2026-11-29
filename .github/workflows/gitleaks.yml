@@ -1,0 +1,24 @@
+# 秘密の値（パスワード・APIキーなど）が GitHub に送られていないかを、送るたびに自動で調べる
+# 見つかるとこの自動実行が失敗し、GitHub から失敗のお知らせメールが届く
+name: 秘密の値の流出チェック
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # プルリクエストで動かすとき、gitleaks が調べるコミットの一覧を読むのに要る（無いと 403 で落ちる）
+  pull-requests: read
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
